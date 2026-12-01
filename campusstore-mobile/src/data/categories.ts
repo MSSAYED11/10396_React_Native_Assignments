@@ -7,7 +7,7 @@ export type Category = {
 // Category images live in this repo (assets/images/categories) and load from GitHub as
 // normal web URLs, so the Image component still uses source={{ uri: ... }}.
 const IMAGE_BASE =
-  'https://raw.githubusercontent.com/MSSAYED11/campusstore-mobile/main/assets/images/categories';
+  'https://raw.githubusercontent.com/MSSAYED11/10396_React_Native_Assignments/main/campusstore-mobile/assets/images/categories';
 
 export const categories: Category[] = [
   { id: '1', name: 'Stationery', image: `${IMAGE_BASE}/stationery.jpg` },
