@@ -17,6 +17,7 @@ npx tsc --noEmit      # type-check
 | Tag | Milestone |
 |---|---|
 | `assignment-1` | Static Home shell |
+| `assignment-2` | Controlled search + reusable category grid |
 
 ## Change summary
 
@@ -27,3 +28,13 @@ npx tsc --noEmit      # type-check
 - Search area with an (uncontrolled) `TextInput` and informative placeholder.
 - `ScrollView` with the **Shop by Category** title, intro text and an "exam week" note card.
 - All styles live in `StyleSheet.create`; screen wrapped in `SafeAreaView`; all text is inside `<Text>`.
+
+### Assignment 2 — Interactive Home + data-driven categories
+- Search is now **controlled**: `searchQuery` state drives `value` / `onChangeText`.
+- A ✕ clear button appears only while the input is non-empty.
+- `Searching for: …` preview appears only when `searchQuery.trim()` is non-empty (no filtering yet).
+- New `src/data/categories.ts` exports the `Category` type and 6 campus categories.
+- New reusable `src/components/CategoryCard.tsx` (typed `category` + `onPress` props, accessible
+  `Pressable`, `Image`, and a letter-tile fallback if the image fails to load).
+- Home renders `categories.map(...)` with `key={category.id}` into a 3-column `flexWrap` grid.
+- Tapping a card shows an `Alert` with that category's name.

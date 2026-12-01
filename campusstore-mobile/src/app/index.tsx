@@ -1,7 +1,30 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
+import { categories, type Category } from '@/data/categories';
+
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const clearSearch = () => {
+    setSearchQuery('');
+  };
+
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert(category.name, `${category.name} will open here soon. Navigation is coming next!`);
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {/* HEADER: app identity + campus location */}
@@ -34,7 +57,7 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* SEARCH AREA (uncontrolled for now) */}
+      {/* SEARCH AREA (controlled by searchQuery state) */}
       <View style={styles.searchSection}>
         <View style={styles.searchContainer}>
           <Text style={styles.searchIcon}>🔍</Text>
@@ -42,11 +65,28 @@ export default function HomeScreen() {
             style={styles.searchInput}
             placeholder="Search notebooks, snacks, bottles..."
             placeholderTextColor="#94A3B8"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
             autoCorrect={false}
+            autoCapitalize="none"
             returnKeyType="search"
             accessibilityLabel="Search campus essentials"
+            onSubmitEditing={() => Keyboard.dismiss()}
           />
+          {searchQuery.length > 0 && (
+            <Pressable
+              onPress={clearSearch}
+              style={styles.clearButton}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <Text style={styles.clearText}>✕</Text>
+            </Pressable>
+          )}
         </View>
+        {searchQuery.trim().length > 0 && (
+          <Text style={styles.searchPreview}>Searching for: {searchQuery.trim()}</Text>
+        )}
       </View>
 
       {/* SCROLLABLE CATEGORY SECTION */}
@@ -54,6 +94,7 @@ export default function HomeScreen() {
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.categorySection}>
           <Text style={styles.sectionTitle}>Shop by Category</Text>
@@ -63,11 +104,19 @@ export default function HomeScreen() {
             all available at the campus store.
           </Text>
 
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              <View key={category.id} style={styles.categoryWrapper}>
+                <CategoryCard category={category} onPress={handleCategoryPress} />
+              </View>
+            ))}
+          </View>
+
           <View style={styles.noteCard}>
             <Text style={styles.noteTitle}>📚 Exam week is coming</Text>
             <Text style={styles.noteText}>
               Stock up on highlighters, sticky notes and refills before the queue gets
-              long. Category browsing arrives in the next update.
+              long. Tap a category above to start browsing.
             </Text>
           </View>
         </View>
@@ -185,6 +234,20 @@ const styles = StyleSheet.create({
     color: '#0F172A',
     paddingVertical: 0,
   },
+  clearButton: {
+    padding: 8,
+    marginLeft: 4,
+  },
+  clearText: {
+    fontSize: 16,
+    color: '#64748B',
+  },
+  searchPreview: {
+    fontSize: 14,
+    color: '#4338CA',
+    fontWeight: '600',
+    marginTop: 10,
+  },
   scrollView: {
     flex: 1,
   },
@@ -206,8 +269,19 @@ const styles = StyleSheet.create({
     color: '#475569',
     marginTop: 6,
   },
-  noteCard: {
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 18,
     marginTop: 18,
+    marginHorizontal: -6,
+  },
+  categoryWrapper: {
+    width: '33.3333%',
+    paddingHorizontal: 6,
+  },
+  noteCard: {
+    marginTop: 24,
     padding: 16,
     borderRadius: 16,
     backgroundColor: '#FFF7ED',
