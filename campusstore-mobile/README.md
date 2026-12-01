@@ -181,4 +181,7 @@ type ProductCardProps  = { product: Product;   onAdd:   (product: Product) => vo
 - An **invalid** ID still shows the separate "Category not found" view outside the FlatList.
 - The Explore tab is now a campus store guide (hours, pickup point, aisle list with product counts)
   instead of the Expo template page.
+- The 6 category images are now CampusStore's own images, stored in `assets/images/categories/`.
+  They still load as web URLs (`source={{ uri }}`) from this GitHub repo, so they appear once the
+  repo is pushed and public. Until then the cards show their letter-tile fallback.
 - README now covers the navigation flow, folder tree, models, test scenarios and screenshots.
