@@ -19,6 +19,7 @@ npx tsc --noEmit      # type-check
 | `assignment-1` | Static Home shell |
 | `assignment-2` | Controlled search + reusable category grid |
 | `assignment-3` | Stack + Tabs + dynamic category detail screen |
+| `assignment-4` | Typed products + category filtering + reusable product card |
 
 ## Change summary
 
@@ -49,3 +50,14 @@ npx tsc --noEmit      # type-check
   `categories.find(...)`, header title `category?.name ?? 'Category'`, and a
   "Products coming next" placeholder.
 - Unknown IDs (e.g. `/category/999`) show a **Category not found** view with a Back to Home button.
+
+### Assignment 4 — Product data and reusable cards
+- New `src/data/products.ts`: `Product` type and **16 campus products** across 5 categories
+  (2–4 each). Every `categoryId` matches a real `Category.id`; prices are numbers.
+  *Campus Merch* (id `6`) intentionally has no products yet.
+- New reusable `src/components/ProductCard.tsx` with typed `product` + `onAdd` props: image
+  (with fallback), name (max 2 lines), pack size, `₹` price and an **ADD** button.
+- Category screen uses `products.filter(p => p.categoryId === id)` and renders the result with
+  `ScrollView` + `map` (`key={product.id}`) in a two-column wrap, plus a product count.
+- ADD shows a product-specific "Cart coming soon" alert. There is no cart state.
+- Unknown-category handling is unchanged.

@@ -1,8 +1,10 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryScreen() {
   const router = useRouter();
@@ -10,6 +12,13 @@ export default function CategoryScreen() {
 
   // find returns the first matching Category, or undefined for an unknown id.
   const category = categories.find((item) => item.id === id);
+
+  // filter returns every product linked to this category (possibly an empty array).
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const handleAdd = (product: Product) => {
+    Alert.alert('Cart coming soon', `${product.name} can't be added yet — the cart is coming soon!`);
+  };
 
   const goBack = () => {
     if (router.canGoBack()) {
@@ -32,14 +41,27 @@ export default function CategoryScreen() {
             accessibilityLabel={category.name}
           />
           <Text style={styles.heading}>{category.name}</Text>
-          <Text style={styles.meta}>Category ID: {category.id}</Text>
+          <Text style={styles.meta}>
+            {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'}{' '}
+            available
+          </Text>
 
-          <View style={styles.placeholderCard}>
-            <Text style={styles.placeholderTitle}>🛍️ Products coming next</Text>
-            <Text style={styles.placeholderText}>
-              {category.name} items will be listed here in the next update.
-            </Text>
-          </View>
+          {categoryProducts.length > 0 ? (
+            <View style={styles.productGrid}>
+              {categoryProducts.map((product) => (
+                <View key={product.id} style={styles.productWrapper}>
+                  <ProductCard product={product} onAdd={handleAdd} />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.placeholderCard}>
+              <Text style={styles.placeholderTitle}>📦 Restocking soon</Text>
+              <Text style={styles.placeholderText}>
+                There are no {category.name} items on the shelf right now. Check back later!
+              </Text>
+            </View>
+          )}
         </ScrollView>
       ) : (
         <View style={styles.notFound}>
@@ -87,6 +109,17 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#64748B',
     marginTop: 4,
+  },
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 16,
+    marginHorizontal: -6,
+    rowGap: 12,
+  },
+  productWrapper: {
+    width: '50%',
+    paddingHorizontal: 6,
   },
   placeholderCard: {
     marginTop: 20,
