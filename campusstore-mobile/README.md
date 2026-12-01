@@ -32,8 +32,7 @@ To open the invalid-category route on a device, type `/category/999` after the d
 |---|---|---|---|---|
 | ![Home](docs/screenshots/01-home-search.png) | ![Category](docs/screenshots/02-category-products.png) | ![Empty](docs/screenshots/03-empty-category.png) | ![Not found](docs/screenshots/04-category-not-found.png) | ![Explore](docs/screenshots/05-explore.png) |
 
-*These were captured from the web build at phone size. On Android and iOS the tab bar sits at the bottom
-(native tabs), not across the top.*
+*Captured from the web build at phone size (390 × 844). On Android and iOS the bottom bar is the native tab bar.*
 
 ## Navigation flow
 

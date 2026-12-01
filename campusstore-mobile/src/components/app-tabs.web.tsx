@@ -18,7 +18,7 @@ import { ThemedView } from './themed-view';
 export default function AppTabs() {
   return (
     <Tabs>
-      <TabSlot style={{ height: '100%' }} />
+      <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/" asChild>
@@ -78,7 +78,8 @@ export function CustomTabList(props: TabListProps) {
 
 const styles = StyleSheet.create({
   tabListContainer: {
-    position: 'absolute',
+    // Not absolute: the bar sits below the screen so it never covers the CampusStore header.
+    backgroundColor: '#FFFFFF',
     width: '100%',
     padding: Spacing.three,
     justifyContent: 'center',
