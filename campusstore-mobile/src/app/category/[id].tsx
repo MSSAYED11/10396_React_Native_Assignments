@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
@@ -33,37 +33,49 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Image
-            source={{ uri: category.image }}
-            style={styles.banner}
-            resizeMode="cover"
-            accessibilityLabel={category.name}
-          />
-          <Text style={styles.heading}>{category.name}</Text>
-          <Text style={styles.meta}>
-            {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'}{' '}
-            available
-          </Text>
-
-          {categoryProducts.length > 0 ? (
-            <View style={styles.productGrid}>
-              {categoryProducts.map((product) => (
-                <View key={product.id} style={styles.productWrapper}>
-                  <ProductCard product={product} onAdd={handleAdd} />
-                </View>
-              ))}
+        // State 1 & 2: valid category — list its products (or the empty message).
+        <FlatList
+          data={categoryProducts}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          columnWrapperStyle={styles.row}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <Image
+                source={{ uri: category.image }}
+                style={styles.headerImage}
+                resizeMode="cover"
+                accessibilityLabel={category.name}
+              />
+              <View style={styles.headerText}>
+                <Text style={styles.heading}>{category.name}</Text>
+                <Text style={styles.count}>
+                  {categoryProducts.length}{' '}
+                  {categoryProducts.length === 1 ? 'product' : 'products'} available
+                </Text>
+              </View>
             </View>
-          ) : (
-            <View style={styles.placeholderCard}>
-              <Text style={styles.placeholderTitle}>📦 Restocking soon</Text>
-              <Text style={styles.placeholderText}>
-                There are no {category.name} items on the shelf right now. Check back later!
-              </Text>
+          }
+          renderItem={({ item }) => (
+            <View style={styles.productWrapper}>
+              <ProductCard product={item} onAdd={handleAdd} />
             </View>
           )}
-        </ScrollView>
+          ListEmptyComponent={
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyEmoji}>📦</Text>
+              <Text style={styles.emptyTitle}>Restocking soon</Text>
+              <Text style={styles.emptyText}>
+                {category.name} is a real category, but there are no items on the shelf right
+                now. Check back after the next delivery!
+              </Text>
+            </View>
+          }
+        />
       ) : (
+        // State 3: unknown category id — a different view, outside the FlatList.
         <View style={styles.notFound}>
           <Text style={styles.notFoundEmoji}>🧭</Text>
           <Text style={styles.notFoundTitle}>Category not found</Text>
@@ -88,61 +100,83 @@ export default function CategoryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F8FAFC',
   },
-  content: {
-    padding: 20,
+  listContent: {
+    paddingHorizontal: 10,
+    paddingTop: 16,
+    paddingBottom: 24,
+    flexGrow: 1,
   },
-  banner: {
-    width: '100%',
-    aspectRatio: 16 / 9,
-    borderRadius: 18,
-    backgroundColor: '#EEF2FF',
-  },
-  heading: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: '#1E1B4B',
-    marginTop: 16,
-  },
-  meta: {
-    fontSize: 13,
-    color: '#64748B',
-    marginTop: 4,
-  },
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 16,
-    marginHorizontal: -6,
-    rowGap: 12,
+  row: {
+    marginBottom: 12,
   },
   productWrapper: {
-    width: '50%',
+    flex: 1,
+    maxWidth: '50%', // keeps a lone last card (odd count) at exactly half width
     paddingHorizontal: 6,
   },
-  placeholderCard: {
-    marginTop: 20,
-    padding: 16,
-    borderRadius: 16,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#EEF2FF',
+    borderRadius: 18,
+    padding: 12,
+    marginHorizontal: 6,
+    marginBottom: 16,
   },
-  placeholderTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#3730A3',
+  headerImage: {
+    width: 64,
+    height: 64,
+    borderRadius: 14,
+    backgroundColor: '#E0E7FF',
   },
-  placeholderText: {
+  headerText: {
+    flex: 1,
+    marginLeft: 14,
+  },
+  heading: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#1E1B4B',
+  },
+  count: {
+    fontSize: 13,
+    color: '#4338CA',
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  emptyCard: {
+    marginHorizontal: 6,
+    alignItems: 'center',
+    padding: 24,
+    borderRadius: 18,
+    backgroundColor: '#FFF7ED',
+    borderWidth: 1,
+    borderColor: '#FED7AA',
+  },
+  emptyEmoji: {
+    fontSize: 40,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#9A3412',
+    marginTop: 8,
+  },
+  emptyText: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#475569',
-    marginTop: 4,
+    color: '#7C2D12',
+    textAlign: 'center',
+    marginTop: 6,
   },
   notFound: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 32,
+    backgroundColor: '#FFFFFF',
   },
   notFoundEmoji: {
     fontSize: 48,

@@ -1,180 +1,155 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { categories, type Category } from '@/data/categories';
+import { products } from '@/data/products';
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
+type StoreInfo = {
+  id: string;
+  icon: string;
+  title: string;
+  detail: string;
+};
+
+const storeInfo: StoreInfo[] = [
+  { id: 'hours', icon: '🕗', title: 'Open daily', detail: '8 AM – 11 PM, including exam weeks' },
+  { id: 'pickup', icon: '📍', title: 'Pickup point', detail: 'Student Centre, ground floor counter' },
+  { id: 'browse', icon: '👀', title: 'Browse first', detail: 'Check what is on the shelf before you walk over' },
+];
+
+export default function ExploreScreen() {
+  const router = useRouter();
+
+  const openCategory = (category: Category) => {
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: category.id },
+    });
   };
-  const theme = useTheme();
-
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Text style={styles.title}>Explore the store</Text>
+        <Text style={styles.subtitle}>
+          A quick guide to the CampusStore counter and every aisle on the shelf.
+        </Text>
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
+        <View style={styles.infoList}>
+          {storeInfo.map((info) => (
+            <View key={info.id} style={styles.infoCard}>
+              <Text style={styles.infoIcon}>{info.icon}</Text>
+              <View style={styles.infoText}>
+                <Text style={styles.infoTitle}>{info.title}</Text>
+                <Text style={styles.infoDetail}>{info.detail}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <Text style={styles.sectionTitle}>Aisles</Text>
+        {categories.map((category) => {
+          const count = products.filter((product) => product.categoryId === category.id).length;
+          return (
+            <Pressable
+              key={category.id}
+              style={({ pressed }) => [styles.aisleRow, pressed && styles.aisleRowPressed]}
+              onPress={() => openCategory(category)}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${category.name}, ${count} products`}
+            >
+              <Text style={styles.aisleName}>{category.name}</Text>
+              <Text style={count > 0 ? styles.aisleCount : styles.aisleEmpty}>
+                {count > 0 ? `${count} items ›` : 'Restocking ›'}
+              </Text>
             </Pressable>
-          </ExternalLink>
-        </ThemedView>
-
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/(tabs)/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/(tabs)/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/(tabs)/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
-
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+          );
+        })}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  content: {
+    padding: 20,
+    paddingBottom: 32,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '800',
+    color: '#1E1B4B',
+  },
+  subtitle: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#475569',
+    marginTop: 6,
+  },
+  infoList: {
+    marginTop: 18,
+    gap: 10,
+  },
+  infoCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EEF2FF',
+    borderRadius: 14,
+    padding: 14,
+  },
+  infoIcon: {
+    fontSize: 22,
+    marginRight: 12,
+  },
+  infoText: {
     flex: 1,
   },
-  contentContainer: {
+  infoTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1E1B4B',
+  },
+  infoDetail: {
+    fontSize: 13,
+    color: '#475569',
+    marginTop: 2,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#1E1B4B',
+    marginTop: 26,
+    marginBottom: 8,
+  },
+  aisleRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
-  },
-  titleContainer: {
-    gap: Spacing.three,
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
   },
-  centerText: {
-    textAlign: 'center',
+  aisleRowPressed: {
+    backgroundColor: '#F8FAFC',
   },
-  pressed: {
-    opacity: 0.7,
+  aisleName: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#0F172A',
   },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
+  aisleCount: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#4338CA',
   },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-  },
-  collapsibleContent: {
-    alignItems: 'center',
-  },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
+  aisleEmpty: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#C2410C',
   },
 });
