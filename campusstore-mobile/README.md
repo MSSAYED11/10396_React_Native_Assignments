@@ -18,6 +18,7 @@ npx tsc --noEmit      # type-check
 |---|---|
 | `assignment-1` | Static Home shell |
 | `assignment-2` | Controlled search + reusable category grid |
+| `assignment-3` | Stack + Tabs + dynamic category detail screen |
 
 ## Change summary
 
@@ -38,3 +39,13 @@ npx tsc --noEmit      # type-check
   `Pressable`, `Image`, and a letter-tile fallback if the image fails to load).
 - Home renders `categories.map(...)` with `key={category.id}` into a 3-column `flexWrap` grid.
 - Tapping a card shows an `Alert` with that category's name.
+
+### Assignment 3 — Category navigation
+- Root `src/app/_layout.tsx` is now a **Stack**; the `(tabs)` group is hidden from its header.
+- New `src/app/(tabs)/_layout.tsx` keeps the template's native tabs (`AppTabs`); Home and Explore
+  moved into `(tabs)/` unchanged.
+- Category tap now calls `router.push({ pathname: '/category/[id]', params: { id } })` instead of an alert.
+- New single dynamic screen `src/app/category/[id].tsx`: typed `useLocalSearchParams`,
+  `categories.find(...)`, header title `category?.name ?? 'Category'`, and a
+  "Products coming next" placeholder.
+- Unknown IDs (e.g. `/category/999`) show a **Category not found** view with a Back to Home button.
